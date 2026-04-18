@@ -1,38 +1,61 @@
 ---
 name: test-case-generator
-description: "Generate comprehensive test cases based on project code analysis. Use for: unit tests, integration tests, edge case identification, and test suite generation for various programming languages."
+description: "Analyze project code to generate test cases with assertions, mocks, and edge-case coverage using pytest, Jest, JUnit, or the project's framework. Use when the user asks to write tests, generate a test suite, improve test coverage, add unit or integration tests, or identify untested code paths."
 ---
 
 # Test Case Generator
 
-This skill enables the automatic generation of test cases by analyzing project code, understanding its structure, functions, and potential edge cases.
-
 ## Core Workflow
 
-To generate test cases for a project, follow these steps:
+1. **Scan project structure**: Identify source files, existing test directories, and the testing framework in use (detect from `package.json`, `pyproject.toml`, `pom.xml`, or existing test files).
+2. **Select testable units**: Prioritize functions with complex logic, multiple branches, or no existing tests.
+3. **Generate tests**:
+   - **Unit tests**: One test function per behavior, with descriptive names (`test_<function>_<scenario>`).
+   - **Edge cases**: Boundary values, empty inputs, null/None, type mismatches, large inputs.
+   - **Integration tests**: Test component interactions through public APIs.
+4. **Run and validate**:
+   ```bash
+   # Python
+   pytest tests/ -v --tb=short
 
-1. **Analyze Project Structure**: Examine the codebase to identify functions, classes, modules, and dependencies.
-2. **Identify Testable Units**: Determine what needs testing (functions, methods, API endpoints, UI components).
-3. **Generate Test Cases**:
-    * **Unit Tests**: Test individual functions/methods with various inputs including edge cases.
-    * **Integration Tests**: Test interactions between components.
-    * **Edge Cases**: Identify boundary conditions, error scenarios, and unusual inputs.
-    * **Parameterized Tests**: Generate tests with multiple input combinations.
-4. **Implement Test Scripts**: Create test files in the appropriate framework (pytest, JUnit, Jest, etc.).
-5. **Validate Tests**: Ensure generated tests are syntactically correct and runnable.
-6. **Clean Up**: Remove any temporary analysis files.
+   # JavaScript
+   npx jest --verbose
+
+   # Java
+   mvn test -pl module-name
+   ```
+5. **Fix failures**: If generated tests fail, check whether the test or the source code is wrong. Fix test logic; flag potential source bugs.
+
+## Example Output (pytest)
+
+Given a function:
+```python
+def calculate_discount(price, percentage):
+    if not 0 <= percentage <= 100:
+        raise ValueError("Percentage must be between 0 and 100")
+    return price * (1 - percentage / 100)
+```
+
+Generated tests:
+```python
+import pytest
+from app.pricing import calculate_discount
+
+def test_calculate_discount_standard():
+    assert calculate_discount(100, 10) == 90.0
+
+def test_calculate_discount_zero_percent():
+    assert calculate_discount(50, 0) == 50.0
+
+def test_calculate_discount_full():
+    assert calculate_discount(200, 100) == 0.0
+
+def test_calculate_discount_invalid_percentage():
+    with pytest.raises(ValueError):
+        calculate_discount(100, -5)
+```
 
 ## Bundled Resources
 
-### Scripts
-- `scripts/generate_tests.py`: A template script for analyzing code and generating test cases.
-
-### References
-- `references/testing_patterns.md`: Guide on testing patterns, frameworks, and best practices.
-
-## Guidelines for Quality
-- **Coverage**: Aim for high code coverage by testing all branches and edge cases.
-- **Readability**: Generate clear, well-documented test cases with descriptive names.
-- **Maintainability**: Structure tests to be easy to update when code changes.
-- **Language Support**: Adapt to the project's programming language and testing framework.
-- **Automation**: Generate tests that can be integrated into CI/CD pipelines.
+- `scripts/generate_tests.py`: Template script for code analysis and test generation.
+- `references/testing_patterns.md`: Testing patterns, frameworks, and best practices.
